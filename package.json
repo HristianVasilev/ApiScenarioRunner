@@ -5,6 +5,6 @@
     "type": "module",
     "engines": { "node": ">=20.6" },
     "scripts": {
-        "start": "node --watch --env-file=.env src/server.js"
+        "start": "node --watch --env-file=.env src/web/server.js"
     }
 }

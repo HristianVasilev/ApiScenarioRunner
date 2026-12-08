@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>API scenario runner</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/page.js"></script>
+</head>
+
+<body>
+    <form id="form">
+        <fieldset id="selection">
+            <legend>Scenarios</legend>
+            <label id="all-label"><input id="all" type="checkbox"> Select all</label>
+            <div id="scenarios"></div>
+        </fieldset>
+        <div class="bar">
+            <label>Environment
+                <select id="environment"></select>
+            </label>
+            <button id="run">Run selected</button>
+            <button id="copy-all" type="button">Copy all logs</button>
+            <span id="status" role="status"></span>
+        </div>
+    </form>
+    <div id="logs"></div>
+</body>
+
+</html>

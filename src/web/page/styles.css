@@ -1,0 +1,81 @@
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    font: 14px "Segoe UI", sans-serif;
+}
+
+fieldset {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid #8886;
+    border-radius: 6px;
+}
+
+#scenarios {
+    max-height: 35vh;
+    overflow: auto;
+}
+
+#scenarios label, #all-label {
+    display: block;
+    padding: 3px 0;
+}
+
+#all-label {
+    font-weight: 600;
+}
+
+.bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    background: Canvas;
+}
+
+select, button {
+    padding: 6px 12px;
+    font: inherit;
+}
+
+details {
+    margin-top: 12px;
+    border: 1px solid #8886;
+    border-radius: 6px;
+}
+
+summary {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+summary button {
+    margin-left: 12px;
+    padding: 2px 10px;
+    font-weight: 400;
+}
+
+pre {
+    margin: 0;
+    padding: 12px;
+    border-top: 1px solid #8886;
+    font: 13px/1.5 Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.passed {
+    color: light-dark(#1b7a3d, #6fd391);
+}
+
+.failed, .error {
+    color: light-dark(#b3261e, #ff9a92);
+}

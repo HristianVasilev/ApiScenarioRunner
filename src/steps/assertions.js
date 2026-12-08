@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
-import { stateName } from './config.js';
+import { read } from '../utils/objects.js';
+import { stateName } from '../utils/states.js';
 
 // An assertion is a function: response => { passed, message }
 
-const read = (object, path) => path.split('.').reduce((value, key) => value?.[key], object);
 const show = value => value !== null && typeof value === 'object' ? JSON.stringify(value) : `'${value}'`;
 
 function compare(name, actual, expected) {
@@ -41,4 +41,13 @@ export const contains = (path, expected) => response => {
 export const isPresent = path => response => {
     const passed = (read(response.body, path) ?? null) !== null;
     return { passed, message: `The '${path}' is ${passed ? 'present' : 'not present'}` };
+};
+
+export const isAbsent = path => response => {
+    const actual = read(response.body, path);
+    const passed = (actual ?? null) === null;
+    return {
+        passed,
+        message: passed ? `The '${path}' is absent` : `The '${path}' should be absent, but is ${show(actual)}`,
+    };
 };

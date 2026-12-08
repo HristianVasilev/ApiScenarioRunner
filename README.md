@@ -16,14 +16,15 @@ Results: **passed**, **failed** (a validation does not match) or **error** (the 
 
 ## Files
 
-| File in `src` | Responsibility |
+| In `src` | Responsibility |
 |---|---|
-| `preconditions.js` | 1. Create the state a scenario needs |
-| `requests.js`, `http.js` | 2. Default request bodies; sign and send |
-| `assertions.js` | 3. Validate the response |
-| `scenarios.js` | 4. Describe the scenarios |
-| `config.js` | Environments and service hosts |
-| `runner.js`, `log.js`, `server.js`, `index.html` | The tool itself |
+| `scenarios.js` | The scenarios. The only file to edit for a new one |
+| `steps/` | What scenarios are built from: preconditions, default requests, assertions |
+| `engine/` | Runs a scenario and creates its log |
+| `http/` | Signs and sends requests |
+| `config/` | Environments and service hosts. Edit only to add a service or an environment |
+| `web/` | Local server; the page itself is in `web/page/` |
+| `utils/` | Shared helpers |
 
 ## Add a scenario
 
@@ -40,3 +41,28 @@ The page shows it after you save the file and switch back.
 ```
 
 `undefined` removes a property from the default body: `transaction({ shopper: undefined })`.
+
+### Any other precondition
+
+`completed` sends any request before the scenario. `save` keeps response values in `ctx` for the next steps:
+
+```js
+given: completed({
+    request: () => providerTransaction('adyen', { amounts: { transaction: 10 } }),
+    expect: [status(200), state('Authorised')],
+    save: { processorId: 'processorTransactionId' },   // ctx.processorId
+}),
+```
+
+### Any other endpoint
+
+A request is a plain object, so an endpoint without a default request needs no new code:
+
+```js
+request: ctx => ({ service: 'gateway', method: 'GET', path: `/api/v1/transactions/${ctx.systemTransactionId}` }),
+```
+
+### Assertions
+
+`status(200)`, `state('Authorised')`, `equals(path, value)`, `contains(path, value)`, `isPresent(path)`,
+`isAbsent(path)`, `emptyContent()`. Array items are read by index: `equals('items.0.code', 'A')`.

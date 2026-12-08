@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { merge } from '../utils/objects.js';
 
 // Default requests. Every function accepts only the changes that a scenario needs.
 
@@ -77,7 +78,7 @@ export function modification(systemTransactionId, changes) {
 }
 
 // A transaction sent directly to an auth provider service, without the gateway
-export function providerTransaction(service, changes) {
+export function authProviderTransaction(service, changes) {
     return {
         service,
         method: 'POST',
@@ -126,20 +127,4 @@ export function providerTransaction(service, changes) {
             },
         }, changes),
     };
-}
-
-const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-// Returns a copy of the defaults with the changes applied on every level.
-// undefined removes a property, arrays are replaced as a whole.
-function merge(defaults, changes = {}) {
-    const result = { ...defaults };
-    for (const [key, value] of Object.entries(changes)) {
-        if (value === undefined) {
-            delete result[key];
-        } else {
-            result[key] = isObject(value) ? merge(isObject(result[key]) ? result[key] : {}, value) : value;
-        }
-    }
-    return result;
 }
