@@ -1,0 +1,10 @@
+{
+    "name": "api-scenario-runner",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "engines": { "node": ">=20.6" },
+    "scripts": {
+        "start": "node --watch --env-file=.env src/server.js"
+    }
+}

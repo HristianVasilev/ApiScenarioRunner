@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>API scenario runner</title>
+    <link rel="icon" href="data:,">
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; padding: 16px; font: 14px "Segoe UI", sans-serif; }
+        fieldset { margin: 0 0 12px; padding: 8px 12px; border: 1px solid #8886; border-radius: 6px; }
+        #scenarios { max-height: 35vh; overflow: auto; }
+        #scenarios label, #all-label { display: block; padding: 3px 0; }
+        #all-label { font-weight: 600; }
+        .bar { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 0; background: Canvas; }
+        select, button { padding: 6px 12px; font: inherit; }
+        details { margin-top: 12px; border: 1px solid #8886; border-radius: 6px; }
+        summary { padding: 8px 12px; cursor: pointer; font-weight: 600; }
+        summary button { margin-left: 12px; padding: 2px 10px; font-weight: 400; }
+        pre { margin: 0; padding: 12px; border-top: 1px solid #8886; font: 13px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .passed { color: light-dark(#1b7a3d, #6fd391); }
+        .failed, .error { color: light-dark(#b3261e, #ff9a92); }
+    </style>
+</head>
+<body>
+    <form id="form">
+        <fieldset id="selection">
+            <legend>Scenarios</legend>
+            <label id="all-label"><input id="all" type="checkbox"> Select all</label>
+            <div id="scenarios"></div>
+        </fieldset>
+        <div class="bar">
+            <label>Environment <select id="environment"></select></label>
+            <button id="run">Run selected</button>
+            <button id="copy-all" type="button">Copy all logs</button>
+            <span id="status" role="status"></span>
+        </div>
+    </form>
+    <div id="logs"></div>
+
+    <script type="module">
+        const $ = id => document.getElementById(id);
+        const separator = '-'.repeat(105);
+
+        let results = []; // { name, outcome, log } of the latest run
+        let isRunning = false;
+
+        const checkboxes = () => [...$('scenarios').querySelectorAll('input')];
+        const selectedNames = () => checkboxes().filter(box => box.checked).map(box => box.value);
+
+        function create(tag, properties, ...children) {
+            const element = Object.assign(document.createElement(tag), properties);
+            element.append(...children);
+            return element;
+        }
+
+        async function api(path, options) {
+            const response = await fetch(path, options);
+            const content = await response.json();
+            if (!response.ok) {
+                throw new Error(content.error);
+            }
+            return content;
+        }
+
+        // ── Selection ────────────────────────────────────────────────────────
+
+        // Also picks up edited scenarios after switching back from the editor
+        async function load() {
+            if (isRunning) {
+                return;
+            }
+            try {
+                const { scenarios, environments } = await api('/api/scenarios');
+                const selected = selectedNames();
+                $('scenarios').replaceChildren(...scenarios.map(name => create('label', {},
+                    create('input', { type: 'checkbox', value: name, checked: selected.includes(name) }), ` ${name}`)));
+                if (!$('environment').options.length) {
+                    $('environment').append(...environments.map(name => new Option(name)));
+                }
+            } catch (error) {
+                $('status').textContent = `Scenarios were not loaded: ${error.message}`;
+            }
+            updateControls();
+        }
+
+        function updateControls() {
+            const count = selectedNames().length;
+            $('all').checked = count > 0 && count === checkboxes().length;
+            $('all').indeterminate = count > 0 && !$('all').checked;
+            $('run').textContent = `Run selected (${count})`;
+            $('run').disabled = isRunning || !count;
+            $('selection').disabled = $('environment').disabled = isRunning;
+            $('copy-all').disabled = isRunning || !results.length;
+        }
+
+        // ── Run ──────────────────────────────────────────────────────────────
+
+        async function run() {
+            const names = selectedNames();
+            const environment = $('environment').value;
+            results = [];
+            isRunning = true;
+            updateControls();
+            $('logs').replaceChildren();
+
+            // One after another: the next scenario starts after the previous one has finished
+            for (const name of names) {
+                $('status').textContent = `Running ${results.length + 1} of ${names.length}: ${name}`;
+                const result = { name, ...await runScenario(name, environment) };
+                results.push(result);
+                showLog(result);
+            }
+
+            isRunning = false;
+            updateControls();
+            const passed = results.filter(({ outcome }) => outcome === 'passed').length;
+            $('status').textContent = `${passed} of ${results.length} passed`;
+        }
+
+        async function runScenario(scenario, environment) {
+            try {
+                return await api('/api/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ scenario, environment }),
+                });
+            } catch (error) {
+                return { outcome: 'error', log: `❌ FAIL: ${error.message}` };
+            }
+        }
+
+        // ── Logs ─────────────────────────────────────────────────────────────
+
+        function showLog({ name, outcome, log }) {
+            const copyButton = create('button', { type: 'button', textContent: 'Copy log' });
+            copyButton.onclick = event => {
+                event.preventDefault(); // keeps the log open
+                copy(copyButton, log);
+            };
+            $('logs').append(create('details', { open: true },
+                create('summary', {}, `${name} `, create('span', { className: outcome, textContent: outcome }), copyButton),
+                create('pre', { textContent: log })));
+        }
+
+        async function copy(button, text) {
+            const label = button.textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                button.textContent = 'Copied';
+            } catch {
+                button.textContent = 'Copying was blocked';
+            }
+            button.disabled = true;
+            setTimeout(() => {
+                button.textContent = label;
+                button.disabled = false;
+                updateControls();
+            }, 1500);
+        }
+
+        $('form').onsubmit = event => { event.preventDefault(); run(); };
+        $('scenarios').onchange = updateControls;
+        $('all').onchange = () => {
+            checkboxes().forEach(box => { box.checked = $('all').checked; });
+            updateControls();
+        };
+        $('copy-all').onclick = () => copy($('copy-all'),
+            results.map(({ name, log }) => `=== ${name} ===\n${log}\n${separator}`).join('\n'));
+        window.onfocus = load;
+        load();
+    </script>
+</body>
+</html>
