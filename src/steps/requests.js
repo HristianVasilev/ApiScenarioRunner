@@ -79,52 +79,64 @@ export function modification(systemTransactionId, changes) {
 
 // A transaction sent directly to an auth provider service, without the gateway
 export function authProviderTransaction(service, changes) {
+    const requestBody = merge({
+        systemTransactionId: randomUUID(),
+        merchantTransactionId: randomUUID(),
+        merchantGroupId: 'UnityGroup',
+        merchant: 'Unity',
+        siteConfiguration: {
+            site: service,
+            name: 'PXP',
+            address1: 'Musala',
+            town: 'Sofia',
+            postCode: '1309',
+            county: 'Orange county',
+            merchantCategoryCode: '0743',
+            country: {
+                alpha2Code: 'US',
+                alpha3Code: 'USA',
+                name: 'United States of great america',
+                numericCode: '840',
+            },
+        },
+        cardScheme: 'Visa',
+        transactionMethod: {
+            intent: 'Authorisation',
+            fundingType: 'Card',
+            entryType: 'Ecom',
+        },
+        amounts: {
+            transaction: 50,
+            currencyCode: 'USD',
+        },
+        merchantTransactionDate: new Date().toISOString(),
+        fundingData: {
+            card: {
+                cardData: {
+                    primaryAccountNumber: '4111111111111111',
+                    expiryMonth: '9',
+                    expiryYear: '2033',
+                    holderName: 'JS API tester',
+                    cardVerificationCode: '839',
+                },
+            },
+        },
+    }, changes);
+
+    removeUnusedCardData(requestBody.fundingData);
+
     return {
         service,
         method: 'POST',
         path: '/api/v1/auth-processor/transaction',
-        body: merge({
-            systemTransactionId: randomUUID(),
-            merchantTransactionId: randomUUID(),
-            merchantGroupId: 'UnityGroup',
-            merchant: 'Unity',
-            siteConfiguration: {
-                site: service,
-                name: 'PXP',
-                address1: 'Musala',
-                town: 'Sofia',
-                postCode: '1309',
-                county: 'Orange county',
-                merchantCategoryCode: '0743',
-                country: {
-                    alpha2Code: 'US',
-                    alpha3Code: 'USA',
-                    name: 'United States of great america',
-                    numericCode: '840',
-                },
-            },
-            cardScheme: 'Visa',
-            transactionMethod: {
-                intent: 'Authorisation',
-                fundingType: 'Card',
-                entryType: 'Ecom',
-            },
-            amounts: {
-                transaction: 50,
-                currencyCode: 'USD',
-            },
-            merchantTransactionDate: new Date().toISOString(),
-            fundingData: {
-                card: {
-                    cardData: {
-                        primaryAccountNumber: '4111111111111111',
-                        expiryMonth: '9',
-                        expiryYear: '2033',
-                        holderName: 'JS API tester',
-                        cardVerificationCode: '839',
-                    },
-                },
-            },
-        }, changes),
+        body: requestBody,
     };
+}
+
+// A scheme token or an Apple Pay blob is sent instead of the card data
+function removeUnusedCardData(fundingData) {
+    const hasSchemeTokenOrApplePayBlobData = Boolean(fundingData?.card?.schemeToken || fundingData?.card?.applePayBlob);
+    if (hasSchemeTokenOrApplePayBlobData) {
+        delete fundingData.card.cardData;
+    }
 }

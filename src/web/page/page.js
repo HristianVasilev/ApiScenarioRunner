@@ -100,11 +100,14 @@ async function runScenarioAsync(scenario, environment) {
 
 // ── Logs ─────────────────────────────────────────────────────────────
 
+// Used by both copy buttons
+const copyText = ({ name, log }) => `=== ${name} ===\n${log}\n${separator}`;
+
 function showLog({ name, outcome, log }) {
     const copyButton = create('button', { type: 'button', textContent: 'Copy log' });
     copyButton.onclick = event => {
         event.preventDefault(); // keeps the log open
-        copyAsync(copyButton, log);
+        copyAsync(copyButton, copyText({ name, log }));
     };
     logList.append(create('details', { open: true },
         create('summary', {}, `${name} `, create('span', { className: outcome, textContent: outcome }), copyButton),
@@ -133,7 +136,6 @@ selectAllCheckbox.onchange = () => {
     checkboxes().forEach(box => { box.checked = selectAllCheckbox.checked; });
     updateControls();
 };
-copyAllButton.onclick = () => copyAsync(copyAllButton,
-    results.map(({ name, log }) => `=== ${name} ===\n${log}\n${separator}`).join('\n'));
+copyAllButton.onclick = () => copyAsync(copyAllButton, results.map(copyText).join('\n'));
 window.onfocus = loadAsync;
 loadAsync();
