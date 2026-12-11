@@ -3,17 +3,6 @@ import { merge } from '../utils/objects.js';
 
 // Default requests. Every function accepts only the changes that a scenario needs.
 
-export const shopper = {
-    email: 'tester@qa.io',
-    firstName: 'Mr.',
-    lastName: 'President',
-    houseNumberOrName: '12A',
-    street: 'bul. Musala',
-    postalCode: '1000',
-    city: 'Sofia',
-    countryCode: 'BG',
-};
-
 const merchant = 'UnityD';
 const site = 'UnityEMP';
 
@@ -49,7 +38,16 @@ export function transaction(changes) {
                     },
                 },
             },
-            shopper,
+            shopper: {
+                email: 'tester@qa.io',
+                firstName: 'Mr.',
+                lastName: 'President',
+                houseNumberOrName: '12A',
+                street: 'bul. Musala',
+                postalCode: '1000',
+                city: 'Sofia',
+                countryCode: 'BG',
+            },
             shopperSecurityData: {
                 ipAddress: '146.19.142.45',
                 deviceFingerprint: 'db68d19334304e2624ca217de1196d30e9150335e0bd7b6072c44a0841073a79',
