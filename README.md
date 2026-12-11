@@ -18,7 +18,8 @@ Results: **passed**, **failed** (a validation does not match) or **error** (the 
 
 | In `src` | Responsibility |
 |---|---|
-| `scenarios.js` | The scenarios. The only file to edit for a new one |
+| `scenarios.js` | The scenarios to run next. The only file to edit for a new one |
+| `archive/` | Older scenarios, ignored by git. Copy the ones you need back into `scenarios.js` |
 | `steps/` | What scenarios are built from: preconditions, default requests, assertions |
 | `engine/` | Runs a scenario and creates its log |
 | `http/` | Signs and sends requests |
