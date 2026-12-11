@@ -1,5 +1,10 @@
 :root {
     color-scheme: light dark;
+    /* Visual Studio Test Explorer colours */
+    --toolbar: light-dark(#eeeef2, #2d2d30);
+    --hover: light-dark(#c9def5, #3e3e40);
+    --checked: light-dark(#cce4f7, #094771);
+    --checked-border: light-dark(#3399ff, #3399ff);
 }
 
 body {
@@ -20,24 +25,257 @@ fieldset {
     overflow: auto;
 }
 
-#scenarios label, #all-label {
+/* Scenario tree in the style of the Visual Studio Test Explorer */
+.list-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 2px 0 6px;
+}
+
+#search {
+    flex: 0 1 320px;
+    margin-right: 4px;
+    padding: 3px 6px;
+    border: 1px solid light-dark(#cccedb, #3f3f46);
+    border-radius: 2px;
+    font: 12px "Segoe UI", sans-serif;
+}
+
+#search:focus {
+    outline: none;
+    border-color: var(--checked-border);
+}
+
+.tree-icon { fill: light-dark(#424242, #c5c5c5); }
+
+/* The Scenarios title hides and shows the section */
+.section-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 4px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.section-toggle:hover {
+    background: var(--hover);
+}
+
+.section-toggle:focus-visible {
+    outline: 1px dotted currentColor;
+}
+
+.section-toggle::before {
+    content: "";
+    border-block: 4px solid transparent;
+    border-left: 5px solid light-dark(#424242, #c5c5c5);
+    transition: transform 0.1s;
+}
+
+.section-toggle[aria-expanded="true"]::before {
+    transform: rotate(90deg);
+}
+
+#selection-summary {
+    margin-left: 4px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+#all-label {
     display: block;
-    padding: 3px 0;
+    padding: 3px 0 3px 22px;
+}
+
+#scenarios .row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 0;
+    border-radius: 2px;
+}
+
+#scenarios .row:hover {
+    background: var(--hover);
+}
+
+#scenarios label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 0;
+}
+
+#scenarios .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A leaf lines up with the checkbox of a group, which has the twisty in front */
+#scenarios .leaf > .row {
+    padding-left: 22px;
+}
+
+.group-count {
+    opacity: 0.7;
+}
+
+.twisty {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* A triangle that points right, and down when expanded */
+.twisty::before {
+    content: "";
+    display: block;
+    width: 0;
+    height: 0;
+    margin: auto;
+    border-block: 4px solid transparent;
+    border-left: 5px solid light-dark(#424242, #c5c5c5);
+    transition: transform 0.1s;
+}
+
+.group.expanded > .row > .twisty::before {
+    transform: rotate(90deg);
+}
+
+.children {
+    display: none;
+    padding-left: 16px;
+}
+
+/* While searching, every group with a match is open */
+.group.expanded > .children, .searching .children {
+    display: block;
+}
+
+.searching .twisty {
+    visibility: hidden;
+}
+
+#no-match {
+    margin: 4px 0 4px 22px;
+    opacity: 0.7;
 }
 
 #all-label {
     font-weight: 600;
 }
 
+/* Toolbar in the style of the Visual Studio Test Explorer */
 .bar {
     position: sticky;
     top: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 8px 0;
-    background: Canvas;
+    gap: 2px;
+    padding: 3px 6px;
+    border: 1px solid light-dark(#cccedb, #3f3f46);
+    border-radius: 4px;
+    background: var(--toolbar);
+    font-size: 12px;
+}
+
+.bar select {
+    padding: 2px 4px;
+    margin-left: 4px;
+    font-size: 12px;
+}
+
+.separator {
+    width: 1px;
+    height: 18px;
+    margin: 0 6px;
+    background: light-dark(#cccedb, #3f3f46);
+}
+
+.tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
+    font: 12px "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+    background: var(--hover);
+}
+
+.tool:active:not(:disabled) {
+    background: var(--checked);
+}
+
+.tool:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.tool:focus-visible, #filter .tool:has(input:focus-visible) {
+    outline: 1px dotted currentColor;
+    outline-offset: -3px;
+}
+
+#status {
+    margin-left: 8px;
+}
+
+.icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.run-icon { fill: light-dark(#388a34, #89d185); }
+.copy-icon, .all-icon { fill: light-dark(#424242, #c5c5c5); }
+.passed-icon { fill: light-dark(#388a34, #89d185); }
+.failed-icon { fill: light-dark(#e51400, #f48771); }
+.icon .mark { stroke: light-dark(#ffffff, #1e1e1e); }
+
+/* Result filter: toggle buttons, exactly one is pressed */
+#filter {
+    display: inline-flex;
+    gap: 2px;
+}
+
+#filter input, .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+#filter .tool:has(input:checked) {
+    border-color: var(--checked-border);
+    background: var(--checked);
+}
+
+.count {
+    min-width: 1ch;
 }
 
 select, button {
@@ -57,10 +295,9 @@ summary {
     font-weight: 600;
 }
 
-summary button {
+summary .tool {
     margin-left: 12px;
-    padding: 2px 10px;
-    font-weight: 400;
+    vertical-align: middle;
 }
 
 pre {
@@ -78,4 +315,11 @@ pre {
 
 .failed, .error {
     color: light-dark(#b3261e, #ff9a92);
+}
+
+/* A hidden Scenarios section shrinks to a titled line */
+#selection:has(#selection-body[hidden]) {
+    padding-bottom: 0;
+    border-color: #8886 transparent transparent;
+    border-radius: 0;
 }

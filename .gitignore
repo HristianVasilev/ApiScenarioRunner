@@ -1,4 +1,6 @@
 .env
 results/
 node_modules/
-src/archive/
+# Personal: created from scenarios/example.js on the first start
+scenarios/scenarios.js
+scenarios/archive/

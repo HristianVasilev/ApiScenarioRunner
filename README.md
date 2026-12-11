@@ -7,6 +7,7 @@ Needs only Node 20.6 or newer, no packages.
 
 1. Once: copy `.env.example` to `.env` and fill in the keys.
 2. Double-click `start.cmd`, or run `npm start` and open http://localhost:4600.
+   The first start creates your own `scenarios/scenarios.js` from `scenarios/example.js`.
 
 Every log is also saved in `results/`. Request and response bodies are **not masked**, so check a log for
 real credentials before you share it. Authorisation headers are never logged.
@@ -16,10 +17,17 @@ Results: **passed**, **failed** (a validation does not match) or **error** (the 
 
 ## Files
 
+Everything you edit is in `scenarios/`. Everything in `src/` is the tool itself.
+
+| In `scenarios` | Responsibility |
+|---|---|
+| `scenarios.js` | Your scenarios to run next. Yours alone: git ignores it, so pulling updates never changes it |
+| `archive/` | Your older scenarios, also ignored by git. Copy the ones you need back into `scenarios.js` |
+| `example.js` | The template that `scenarios.js` is created from. Delete `scenarios.js` to start again from it |
+
 | In `src` | Responsibility |
 |---|---|
-| `scenarios.js` | The scenarios to run next. The only file to edit for a new one |
-| `archive/` | Older scenarios, ignored by git. Copy the ones you need back into `scenarios.js` |
+| `scenario-kit.js` | Everything a scenario can use, in one import |
 | `steps/` | What scenarios are built from: preconditions, default requests, assertions |
 | `engine/` | Runs a scenario and creates its log |
 | `http/` | Signs and sends requests |
@@ -29,7 +37,7 @@ Results: **passed**, **failed** (a validation does not match) or **error** (the 
 
 ## Add a scenario
 
-Add an entry with a unique name to `src/scenarios.js`. Describe only what differs from the default request.
+Add an entry with a unique name to `scenarios/scenarios.js`. Describe only what differs from the default request.
 The page shows it after you save the file and switch back.
 
 ```js
@@ -43,13 +51,36 @@ The page shows it after you save the file and switch back.
 
 `undefined` removes a property from the default body: `transaction({ shopper: undefined })`.
 
+### Categories
+
+The page puts a scenario in a category when its name contains ` - ` (a dash with a space on each side).
+Each part before a ` - ` is a category, so categories can be nested:
+
+| Name | Shown on the page as |
+|---|---|
+| `ANI - Visa - All names match` | ANI › Visa › All names match |
+| `ANI - Missing shopper first name` | ANI › Missing shopper first name |
+| `Smoke test` | Smoke test, not in a category |
+
+A dash without spaces does not create a category: `Non-3DS authorisation` stays one name.
+Scenarios that start with the same category are shown together, in the order of `scenarios.js`.
+
+### Imports
+
+A scenario file needs one import, from `src/scenario-kit.js`. `scenarios.js` already imports everything;
+a file in `scenarios/archive/` imports with one more `../`:
+
+```js
+import { transaction, status, state, equals } from '../../src/scenario-kit.js';
+```
+
 ### Any other precondition
 
 `completed` sends any request before the scenario. `save` keeps response values in `ctx` for the next steps:
 
 ```js
 given: completed({
-    request: () => providerTransaction('adyen', { amounts: { transaction: 10 } }),
+    request: () => authProviderTransaction('adyen', { amounts: { transaction: 10 } }),
     expect: [status(200), state('Authorised')],
     save: { processorId: 'processorTransactionId' },   // ctx.processorId
 }),

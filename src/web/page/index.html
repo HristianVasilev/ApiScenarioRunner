@@ -13,16 +13,71 @@
 <body>
     <form id="form">
         <fieldset id="selection">
-            <legend>Scenarios</legend>
-            <label id="all-label"><input id="all" type="checkbox"> Select all</label>
-            <div id="scenarios"></div>
+            <legend>
+                <button id="toggle-selection" class="section-toggle" type="button" aria-expanded="true"
+                    aria-controls="selection-body" title="Hide the scenario selection">Scenarios</button>
+                <span id="selection-summary" hidden></span>
+            </legend>
+            <div id="selection-body">
+                <div class="list-tools">
+                    <input id="search" type="search" placeholder="Search scenarios" aria-label="Search scenarios" autocomplete="off">
+                    <button id="expand-all" class="tool" type="button" title="Expand all groups">
+                        <svg class="icon tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zm1 1v10h10V3zm2 4.5h6v1H5zm2.5-2.5h1v6h-1z"/></svg>
+                    </button>
+                    <button id="collapse-all" class="tool" type="button" title="Collapse all groups">
+                        <svg class="icon tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zm1 1v10h10V3zm2 4.5h6v1H5z"/></svg>
+                    </button>
+                </div>
+                <label id="all-label"><input id="all" type="checkbox"> <span id="all-text">Select all</span></label>
+                <div id="scenarios"></div>
+                <p id="no-match" hidden>No scenarios match the search</p>
+            </div>
         </fieldset>
         <div class="bar">
-            <label>Environment
-                <select id="environment"></select>
-            </label>
-            <button id="run">Run selected</button>
-            <button id="copy-all" type="button">Copy all logs</button>
+            <!-- Not a label: clicking the caption must not activate the dropdown -->
+            <span id="environment-caption">Environment</span>
+            <select id="environment" aria-labelledby="environment-caption"></select>
+            <span class="separator"></span>
+            <button id="run" class="tool" title="Run the selected scenarios">
+                <svg class="icon run-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 2.5v11l9-5.5z" />
+                </svg>
+                <span class="label">Run selected</span>
+            </button>
+            <button id="copy-all" class="tool" type="button" title="Copy the logs of all results">
+                <svg class="icon copy-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M5 1h7l3 3v8H5zm1 1v9h8V5h-3V2zM2 4h2v1H3v9h7v-1h1v2H2z" />
+                </svg>
+                <span class="label">Copy all logs</span>
+            </button>
+            <span class="separator"></span>
+            <span id="filter" role="radiogroup" aria-label="Show results">
+                <label class="tool" title="All results"><input type="radio" name="filter" value="all" checked>
+                    <svg class="icon all-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                            d="M5.5 1h5v1h-1v4.2l4.3 7.2c.4.7-.1 1.6-.9 1.6H3.1c-.8 0-1.3-.9-.9-1.6L6.5 6.2V2h-1zm2 1v4.5L5.4 10h5.2L8.5 6.5V2z" />
+                    </svg>
+                    <span class="count">0</span><span class="sr-only"> all</span></label>
+                <label class="tool" title="Passed results"><input type="radio" name="filter" value="passed">
+                    <svg class="icon passed-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="7" />
+                        <path class="mark" d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke-width="1.6" />
+                    </svg>
+                    <span class="count">0</span><span class="sr-only"> passed</span></label>
+                <label class="tool" title="Failed results"><input type="radio" name="filter" value="failed">
+                    <svg class="icon failed-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="7" />
+                        <path class="mark" d="M5.5 5.5l5 5m0-5l-5 5" fill="none" stroke-width="1.6" />
+                    </svg>
+                    <span class="count">0</span><span class="sr-only"> failed</span></label>
+            </span>
+            <span class="separator"></span>
+            <button id="expand-logs" class="tool" type="button" title="Expand all logs">
+                <svg class="icon tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zm1 1v10h10V3zm2 4.5h6v1H5zm2.5-2.5h1v6h-1z"/></svg>
+            </button>
+            <button id="collapse-logs" class="tool" type="button" title="Collapse all logs">
+                <svg class="icon tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zm1 1v10h10V3zm2 4.5h6v1H5z"/></svg>
+            </button>
             <span id="status" role="status"></span>
         </div>
     </form>

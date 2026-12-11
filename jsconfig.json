@@ -3,5 +3,5 @@
         "module": "nodenext",
         "target": "esnext"
     },
-    "include": ["src"]
+    "include": ["src", "scenarios"]
 }

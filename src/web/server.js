@@ -2,7 +2,18 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import { environments } from '../config/config.js';
 import { runScenarioAsync } from '../engine/runner.js';
-import { scenarios } from '../scenarios.js';
+
+// scenarios/scenarios.js belongs to the user and git ignores it. On the first start it is created from the template.
+const scenariosFile = new URL('../../scenarios/scenarios.js', import.meta.url);
+try {
+    await fs.copyFile(new URL('../../scenarios/example.js', import.meta.url), scenariosFile, fs.constants.COPYFILE_EXCL);
+    console.log('Created scenarios/scenarios.js from scenarios/example.js. Add your scenarios there.');
+} catch (error) {
+    if (error.code !== 'EEXIST') {
+        throw error;
+    }
+}
+const { scenarios } = await import(scenariosFile);
 
 const port = Number(process.env.PORT) || 4600;
 const resultsFolder = new URL('../../results/', import.meta.url);
