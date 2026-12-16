@@ -46,10 +46,10 @@ async function callApiAsync(path, options) {
 
 // ── Selection ────────────────────────────────────────────────────────
 
-// Scenario names are grouped by their ' - ' parts: 'ANI - Visa - All names match' is in the groups ANI and Visa.
-// Every part before a ' - ' is a category, even with one scenario in it. A name without ' - ' is not in a category.
+// Scenario names are grouped by their ' \ ' parts: ANI \ Visa \ All names match is in the groups ANI and Visa.
+// Every part before a ' \ ' is a category, even with one scenario in it. A name without ' \ ' is not in a category.
 // The same rule is in README.md and scenarios/example.js.
-const nameSeparator = ' - ';
+const nameSeparator = ' \\ ';
 const expandedGroups = new Set(); // group paths; groups start collapsed
 
 const buildTree = names => groupNodes(names.map(name => ({ parts: name.split(nameSeparator), name })), '');

@@ -42,7 +42,7 @@ The page shows it after you save the file and switch back.
 
 ```js
 {
-    name: 'Gateway - Full refund',
+    name: 'Gateway \\ Full refund',
     given: approvedTransaction({ transactionMethod: { intent: 'Purchase' } }),   // optional, one or an array
     request: ctx => modification(ctx.systemTransactionId, { operation: 'Refund' }),
     expect: [status(200), state('Authorised'), equals('stateData.code', 'CRD000')],
@@ -53,16 +53,17 @@ The page shows it after you save the file and switch back.
 
 ### Categories
 
-The page puts a scenario in a category when its name contains ` - ` (a dash with a space on each side).
-Each part before a ` - ` is a category, so categories can be nested:
+The page puts a scenario in a category when its name contains ` \ ` (a backslash with a space on each side).
+Each part before a ` \ ` is a category, so categories can be nested.
+In the scenario file, write the backslash twice (`\\`), because JavaScript drops a single one:
 
 | Name | Shown on the page as |
 |---|---|
-| `ANI - Visa - All names match` | ANI › Visa › All names match |
-| `ANI - Missing shopper first name` | ANI › Missing shopper first name |
+| `ANI \\ Visa \\ All names match` | ANI › Visa › All names match |
+| `ANI \\ Missing shopper first name` | ANI › Missing shopper first name |
 | `Smoke test` | Smoke test, not in a category |
 
-A dash without spaces does not create a category: `Non-3DS authorisation` stays one name.
+A dash does not create a category: `Non-3DS authorisation` stays one name.
 Scenarios that start with the same category are shown together, in the order of `scenarios.js`.
 
 ### Imports

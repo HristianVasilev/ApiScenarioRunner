@@ -26,7 +26,8 @@ import {
 } from '../src/scenario-kit.js';
 
 // Every scenario has:
-//   name     unique. Each ' - ' makes a category on the page: 'Gateway - Refund - Partial' is Gateway > Refund > Partial
+//   name     unique. Each ' \\ ' makes a category on the page: 'Gateway \\ Refund \\ Partial' is Gateway > Refund > Partial.
+//            Always write the backslash twice: JavaScript drops a single one
 //   given    optional: what must exist first, e.g. an approved transaction to refund
 //   request  what to send. Write only what differs from the default request
 //   expect   the checks the response must pass
@@ -35,7 +36,7 @@ import {
 // More examples and every check are in README.md.
 export const scenarios = [
     {
-        name: 'Gateway - Ecom authorisation',
+        name: 'Gateway \\ Ecom authorisation',
 
         // Send a gateway transaction of 52.33...
         request: () => transaction({
@@ -54,7 +55,7 @@ export const scenarios = [
         ],
     },
     {
-        name: 'Gateway - Refund - Partial refund of a purchase',
+        name: 'Gateway \\ Refund \\ Partial refund of a purchase',
 
         // First: a purchase of 10 that was approved. Its id is then ctx.systemTransactionId
         given: approvedTransaction({
