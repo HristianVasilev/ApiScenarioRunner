@@ -19,6 +19,10 @@ export const services = {
         auth: 'internal',
         hosts: { qa: 'https://authp-fiserv-api.qa.kube.qa', local: 'http://localhost:5309' },
     },
+    worldline: {
+        auth: 'internal',
+        hosts: { qa: 'https://authp-ps-worldline-api.qa.kube.qa', local: 'http://localhost:5342' },
+    },
 };
 
 // Certificates of these hosts are not verified (internal QA certificates)
