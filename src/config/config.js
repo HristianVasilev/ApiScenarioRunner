@@ -11,6 +11,10 @@ export const services = {
         auth: 'internal',
         hosts: { qa: 'https://authp-adyen-api.qa.kube.qa', local: 'http://localhost:5351' },
     },
+    amex: {
+        auth: 'internal',
+        hosts: { qa: 'https://authp-amex-api.qa.kube.qa', local: 'http://localhost:5343' },
+    },
     emerchantpay: {
         auth: 'internal',
         hosts: { qa: 'https://authp-emerchantpay-api.qa.kube.qa', local: 'http://localhost:5350' },
